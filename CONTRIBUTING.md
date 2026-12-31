@@ -7,6 +7,11 @@ merged.
 Please follow the [code of conduct](CODE_OF_CONDUCT.md). Security problems go through the
 private form in [SECURITY.md](SECURITY.md), never into a public issue.
 
+This repository is a fork of `VRonGitHub/RustCord`; the fork's scope, remotes, branch
+layout and commit conventions are described in [docs/FORK.md](docs/FORK.md), and its
+development history in [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md). Fork-specific features
+(such as the MCP bridge in [docs/mcp.md](docs/mcp.md)) supplement the rules below.
+
 ## Ways to help
 
 - **Report a bug** with the [bug report form](https://github.com/VRonGitHub/RustCord/issues/new?template=bug_report.yml).

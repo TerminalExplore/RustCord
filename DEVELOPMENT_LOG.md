@@ -131,3 +131,75 @@ Real development stages of this fork. Dates are the dates work was done.
 
 - Wire the bridge into `apps/rustcord`: config and token handling, UI-thread
   bridge, startup and shutdown, and read-only tools first.
+
+## 2027-01-01 - Bridge integration and tools in the client
+
+**Task**
+
+- Embed the MCP server in RustCord behind explicit opt-in environment settings,
+  route tool calls through the UI thread, and add read, write and raw REST tools.
+
+**Components**
+
+- `apps/rustcord/Cargo.toml`, `Cargo.lock`: depend on `rustcord-mcp` (no new
+  third-party crates).
+- `apps/rustcord/src/mcp.rs` (new):
+  - configuration: `RUSTCORD_MCP` (`read`/`full`, default off),
+    `RUSTCORD_MCP_PORT` (default 3847), `RUSTCORD_MCP_TOKEN`,
+    `RUSTCORD_MCP_ALLOW_RAW`;
+  - token file handling (`<config>/mcp-token`, created once, `0600` on Unix,
+    malformed files never overwritten, value never logged);
+  - dedicated `rustcord-mcp` thread with a current-thread tokio runtime;
+  - `McpUi` bridge stored on `RustCord`: std mpsc of `UiCall` plus pending
+    `Event::Api` tags, `McpUi::start`, `RustCord::mcp_pump`,
+    `RustCord::mcp_api_result`, `mcp_api_request`;
+  - tools: `rustcord_status`, `list_guilds`, `list_channels`, `get_messages`
+    (read); `send_message`, `edit_message`, `delete_message`, `add_reaction`,
+    `remove_reaction`, `open_channel` (write); `discord_api` (write + raw);
+  - pure helpers with unit tests: mode parsing, snowflake validation,
+    `valid_api_path`, `reaction_emoji`, `channel_json`, `compact_message`,
+    tool catalogue counts.
+- `apps/rustcord/src/app.rs`: `mcp` field, startup in `RustCord::new`, UI pump
+  in `update`, interception of `mcp:` `Event::Api` answers in `handle_event`.
+- `apps/rustcord/src/main.rs`: register `mod mcp`.
+- `docs/mcp.md`, `README.md`, `CONTRIBUTING.md`: setup, token locations, client
+  configs, tool table, security model, architecture and limitations.
+
+**Decisions**
+
+- Tool calls execute on the UI thread so they use the same `Store`, navigation
+  methods and Rencord hooks as user actions; the MCP thread never touches UI
+  state directly.
+- REST-backed tools reuse `Command::Api`/`Event::Api` with reserved `mcp:` tags,
+  preserving the existing HTTP client, rate limiting and session handling.
+- `send_message` runs `outgoing_text` (emoticons, emoji, mentions) and
+  `send_prepared` with an explicit empty upload list so MCP sends never consume
+  files the user attached in the composer.
+- `open_channel` updates `current_guild` before `select_channel` so server
+  channels and DMs both switch correctly.
+- `discord_api` validates the path (single leading slash, no whitespace,
+  control characters, backslashes or dot segments, at most 2048 characters) so
+  the custom HTTP client cannot be steered off Discord's API base.
+- Tool mode and catalogue are fixed at startup; changing them needs a restart,
+  which keeps the host's `tools/list` stable for connected clients.
+
+**Issues found**
+
+- Full `cargo check -p rustcord` cannot complete in this local environment: the
+  native dependency build stops at `libopus_sys` because CMake is not installed
+  (RustCord's README requires CMake, LLVM, NASM and the MSVC Build Tools).
+  Workspace build/tests therefore have to be verified through the upstream CI
+  workflows on the fork. The new pure-Rust crate is tested locally.
+
+**Testing**
+
+- `cargo test -p rustcord-mcp`: 34 passed; `clippy -D warnings`: clean.
+- `rustfmt --emit stdout` parses `apps/rustcord/src/mcp.rs` and `app.rs` with no
+  syntax errors.
+- Workspace tests, including the new `apps/rustcord/src/mcp.rs` unit tests and
+  a Windows release build, are dispatched on GitHub Actions for this branch.
+
+**Next steps**
+
+- Push the branch, run the Windows, Linux and macOS CI workflows, fix anything
+  they report, then update this log with the results.
