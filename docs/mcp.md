@@ -164,7 +164,10 @@ Read tools are available in `read` mode. Write tools need `full` (or `write`).
 | `discord_api` | write + raw | Sends an arbitrary authenticated Discord REST request: `method` (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), `path` (starting with `/`, relative to the API base the client already uses) and optional JSON `body`. |
 
 Failed tool calls return normal MCP results with `isError: true` and a text
-message. Unknown tools or malformed arguments are JSON-RPC errors (`-32602`).
+message. Unknown tools and malformed `tools/call` parameters (a missing `name`
+or `arguments` that is not an object) are JSON-RPC errors (`-32602`). Invalid
+tool-specific arguments are reported as `isError: true` with a message saying
+which argument was wrong.
 
 ## Security model
 
