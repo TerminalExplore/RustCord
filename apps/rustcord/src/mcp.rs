@@ -1179,7 +1179,8 @@ mod tests {
         assert_eq!(tool_defs(false, false).len(), 4);
         assert_eq!(tool_defs(true, false).len(), 10);
         assert_eq!(tool_defs(true, true).len(), 11);
-        let read_names: Vec<&str> = tool_defs(false, false).iter().map(|tool| tool.name.as_str()).collect();
+        let read_only = tool_defs(false, false);
+        let read_names: Vec<&str> = read_only.iter().map(|tool| tool.name.as_str()).collect();
         assert_eq!(read_names, ["rustcord_status", "list_guilds", "list_channels", "get_messages"]);
         let all = tool_defs(true, true);
         let raw = all.iter().find(|tool| tool.name == "discord_api").unwrap();
