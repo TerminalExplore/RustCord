@@ -240,7 +240,7 @@ impl McpUi {
     /// Starts the loopback MCP server when `RUSTCORD_MCP` enables it. Safe to
     /// call once from `RustCord::new`; configuration errors only log and leave
     /// the client running without a bridge.
-    pub fn start(&mut self, ctx: egui::Context) {
+    pub fn start(&mut self, ctx: eframe::egui::Context) {
         if self.started {
             return;
         }
@@ -279,7 +279,7 @@ impl McpUi {
 
 struct UiHost {
     tx: Sender<UiCall>,
-    ctx: egui::Context,
+    ctx: eframe::egui::Context,
     write: bool,
     allow_raw: bool,
 }
