@@ -203,3 +203,67 @@ Real development stages of this fork. Dates are the dates work was done.
 
 - Push the branch, run the Windows, Linux and macOS CI workflows, fix anything
   they report, then update this log with the results.
+
+## 2027-01-01 - Local verification, fixes and end-to-end demo run
+
+**Task**
+
+- Get local compilation and tests working for the new code, fix what they find,
+  and exercise the real bridge end to end.
+
+**Local toolchain (test environment only, not repository changes)**
+
+- `rustup` stable 1.101 with the `x86_64-pc-windows-gnu` host, w64devkit
+  (gcc/make/CMake/Ninja/objdump), standalone NASM, `libclang` from PyPI, and the
+  `BINDGEN_EXTRA_CLANG_ARGS` pointing at w64devkit's headers. This made
+  `cargo check -p rustcord`, `cargo test -p rustcord` and the full test binary
+  link without MSVC/Visual Studio.
+- `WebView2Loader.dll` from `webview2-com-sys` was copied next to the debug
+  binary for the demo run.
+
+**Issues found and fixed (separate commits)**
+
+- `fix(mcp): use Value::Null in message formatting test` - unimported `Null`.
+- `fix(mcp): use eframe::egui path in the bridge module` - `egui` is re-exported
+  through `eframe`, not a direct dependency.
+- `test(mcp): bind tool catalogue before borrowing its names` - E0716 caught by
+  the test profile.
+- `docs: clarify MCP argument error reporting`.
+- `test(mcp): cover UI host bridging and reserved API tags` - two more unit
+  tests for `UiHost` delivery/failure and unique `mcp:` tags.
+
+**Testing**
+
+- `cargo test -p rustcord-mcp`: 34 passed; clippy `-D warnings`: clean.
+- `cargo check -p rustcord`: passes.
+- `cargo test -p rustcord mcp::tests`: 11 passed (up from 8).
+- `cargo clippy -p rustcord -p rustcord-mcp --all-targets --no-deps`: no
+  diagnostics in either new or changed file. Running clippy with `-D warnings`
+  over dependencies still reports pre-existing lints in `apps/rustcord/build.rs`
+  and `crates/voice` under Rust 1.101's newer clippy; those files were not
+  touched.
+- End-to-end demo run of `target/debug/rustcord.exe --demo` with
+  `RUSTCORD_MCP=full`, a loopback port 39471, `RUSTCORD_MCP_TOKEN` and
+  `RUSTCORD_MCP_ALLOW_RAW=1` in a temporary config folder:
+  - log: `mcp: bridge enabled (write, raw REST: on)`, `mcp: listening on
+    http://127.0.0.1:39471/mcp`;
+  - `initialize` -> 200 with `Mcp-Session-Id`, serverInfo `rustcord-mcp 0.4.67`;
+  - `ping` without a token -> 401; `notifications/initialized` -> 202;
+  - `tools/list` -> 11 tools;
+  - `rustcord_status` -> demo user `you`, online, then after `open_channel`
+    showed `current_guild_id: "10"`, `current_channel_id: "12"`;
+  - `list_guilds` -> 2 demo servers; `list_channels` -> guild channels and 5
+    private channels; `open_channel` and `send_message` -> `queued: true`;
+  - `get_messages` and `discord_api` -> `isError: true` with
+    "Discord API error: Needs a real account (this is the demo)." (expected).
+
+**CI**
+
+- First PR run failed on the two compile errors above (as expected before the
+  fixes). A new run was started on commit `65e281b`; results will be recorded
+  when it finishes.
+
+**Next steps**
+
+- Wait for the Windows, Linux and macOS CI runs on `65e281b`; fix any failures
+  (especially platform-specific ones), update this log, then merge the PR.

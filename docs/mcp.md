@@ -249,6 +249,10 @@ full audit.
   and context-menu hooks are not applied to edits made through MCP.
 - The bridge does not switch accounts or expose data from accounts other than
   the one the window is using.
+- In `--demo` mode, REST-backed tools and `discord_api` answer that a real
+  account is needed. `rustcord_status`, the list tools, `open_channel` and
+  `send_message` work against the simulated client, which is useful for trying
+  the bridge without logging in.
 - The mode and tool catalogue are read from the environment at startup; change
   requires restarting RustCord.
 - Editing `crates/rustcord-mcp` is covered by `cargo test -p rustcord-mcp`.
