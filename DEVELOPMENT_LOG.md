@@ -70,3 +70,64 @@ Real development stages of this fork. Dates are the dates work was done.
    authentication and tests.
 2. Wire the bridge into the RustCord app behind environment configuration.
 3. Add read tools, then write tools, with tests and CI verification.
+
+## 2027-01-01 - MCP protocol and loopback HTTP crate
+
+**Task**
+
+- Add `crates/rustcord-mcp`, a RustCord-independent MCP server layer, and cover
+  it with unit and loopback tests.
+
+**Components**
+
+- `crates/rustcord-mcp/src/protocol.rs`: JSON-RPC 2.0 parsing and responses,
+  protocol version negotiation (`2025-06-18`, `2025-03-26`), initialize result.
+- `crates/rustcord-mcp/src/tool.rs`: `ToolDef`, tool annotations, `ToolResult`,
+  `ToolHost` trait and error mapping.
+- `crates/rustcord-mcp/src/auth.rs`: OS-random hex tokens, token validation,
+  constant-time comparison, bearer header parsing.
+- `crates/rustcord-mcp/src/http.rs`: bounded HTTP/1.1 parser and response writer
+  (16 KiB head, 2 MiB body, `Expect: 100-continue`, no chunked encoding).
+- `crates/rustcord-mcp/src/server.rs`: `POST/DELETE/GET /mcp`, bearer auth,
+  `Host`/`Origin` validation, session map with idle expiry and cap, tool listing
+  and calls with timeout.
+- `crates/rustcord-mcp/tests/server.rs`: loopback integration tests.
+- Workspace `Cargo.toml`/`Cargo.lock`: new member and its minimal dependency set
+  (all already in the lockfile except the new crate entry).
+
+**Issues found and fixed**
+
+- Local Windows verification needed a working GNU linker and `dlltool`. The
+  rustup GNU toolchain's bundled `dlltool` could not create import libraries, and
+  w64devkit's GCC 16 no longer ships `libgcc_eh`, which Rust's GNU target asks
+  for. Using w64devkit only for `dlltool` and the toolchain's bundled self-contained
+  linker (`x86_64-w64-mingw32-gcc.exe`) links and runs the tests. This affects only
+  the local test environment, not the repository or CI.
+- One HTTP test declared the wrong `Content-Length`; corrected the test.
+- Clippy flagged `repeat().take()` in two tests; replaced with `repeat_n`.
+
+**Decisions**
+
+- No new third-party dependencies for HTTP: the endpoint handles one small
+  JSON-RPC message per connection over loopback, so the parser stays minimal and
+  rejects everything it does not implement explicitly.
+- `GET /mcp` returns 405 (no server-initiated SSE stream), which the Streamable
+  HTTP transport permits.
+- Tool-level failures return `isError: true` results; unknown tools and invalid
+  arguments use JSON-RPC `-32602`; host failures use `-32603`.
+- Stricter security defaults than the minimum MCP requirements: every request is
+  authenticated (including notifications and `tools/list`), and `Host`/`Origin`
+  must be loopback on the listening port.
+
+**Testing**
+
+- `cargo test -p rustcord-mcp`: 34 tests passed (23 unit, 11 integration; covers
+  auth, malformed HTTP, size limits, `Expect: 100-continue`, host/origin checks,
+  session lifecycle and cap, version negotiation, tool listing/calling/errors,
+  notifications, timeouts and oversized requests).
+- `cargo clippy -p rustcord-mcp --all-targets -- -D warnings`: clean.
+
+**Next steps**
+
+- Wire the bridge into `apps/rustcord`: config and token handling, UI-thread
+  bridge, startup and shutdown, and read-only tools first.

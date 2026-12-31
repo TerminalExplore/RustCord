@@ -6323,6 +6323,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustcord-mcp"
+version = "0.4.67"
+dependencies = [
+ "rand 0.8.8",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "rustcord-setup"
 version = "0.4.67"
 dependencies = [

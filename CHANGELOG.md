@@ -11,3 +11,6 @@ Upstream RustCord releases: <https://github.com/VRonGitHub/RustCord/releases>
 ### Added
 
 - Fork audit, roadmap and development log (`docs/FORK.md`, `DEVELOPMENT_LOG.md`).
+- `rustcord-mcp` crate: JSON-RPC 2.0 / MCP handling, a loopback Streamable HTTP
+  endpoint, constant-time bearer-token authentication, `Host`/`Origin` checks and
+  session management, with unit and loopback integration tests.
