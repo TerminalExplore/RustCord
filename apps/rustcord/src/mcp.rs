@@ -1134,6 +1134,54 @@ mod tests {
     use super::*;
 
     #[test]
+    fn api_tags_are_unique_and_reserved() {
+        let mut ui = McpUi::new();
+        let first = ui.next_tag();
+        let second = ui.next_tag();
+        assert!(first.starts_with(TAG_PREFIX));
+        assert!(second.starts_with(TAG_PREFIX));
+        assert_ne!(first, second);
+        assert!(!ui.write);
+        assert!(!ui.allow_raw);
+    }
+
+    #[test]
+    fn ui_host_bridges_a_call_to_the_ui_channel() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let host = UiHost {
+            tx,
+            ctx: eframe::egui::Context::default(),
+            write: false,
+            allow_raw: false,
+        };
+        let future = host.call("rustcord_status".into(), json!({}));
+        let call = rx.try_recv().expect("call reaches the UI channel");
+        assert_eq!(call.name, "rustcord_status");
+        assert_eq!(call.args, json!({}));
+        call.reply.send(ToolResult::text("ok")).unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+        let result = runtime.block_on(future).unwrap();
+        assert_eq!(result, ToolResult::text("ok"));
+        assert_eq!(host.tools().len(), 4);
+        assert!(host.tools().iter().all(|tool| tool.name != "send_message"));
+    }
+
+    #[test]
+    fn ui_host_reports_a_missing_ui() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        drop(rx);
+        let host = UiHost {
+            tx,
+            ctx: eframe::egui::Context::default(),
+            write: false,
+            allow_raw: false,
+        };
+        let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+        let error = runtime.block_on(host.call("rustcord_status".into(), json!({}))).unwrap_err();
+        assert_eq!(error, ToolError::Internal("the RustCord window is not running".into()));
+    }
+
+    #[test]
     fn mode_parsing_is_explicit_about_write() {
         assert_eq!(Mode::parse("read"), Some(Mode::Read));
         assert_eq!(Mode::parse("1"), Some(Mode::Read));
