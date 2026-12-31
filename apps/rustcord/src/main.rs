@@ -84,6 +84,7 @@ mod hotkey;
 #[cfg(target_os = "linux")]
 mod linux;
 mod markdown;
+mod mcp;
 mod media_copy;
 mod store;
 mod stream_still;
