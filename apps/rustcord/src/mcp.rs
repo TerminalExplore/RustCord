@@ -1249,7 +1249,7 @@ mod tests {
         assert!(out.get("attachments").is_none());
         assert!(out.get("reactions").is_none());
         assert!(out.get("reply_to").is_none());
-        assert_eq!(out["author"]["global_name"], Null);
+        assert_eq!(out["author"]["global_name"], Value::Null);
     }
 
     #[test]
