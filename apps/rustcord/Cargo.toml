@@ -9,6 +9,8 @@ rust-version.workspace = true
 [dependencies]
 discord = { path = "../../crates/discord" }
 rencord = { path = "../../crates/rencord" }
+# Local MCP bridge (see docs/mcp.md): loopback-only endpoint for external agents.
+rustcord-mcp = { path = "../../crates/rustcord-mcp" }
 nowplaying = { path = "../../crates/nowplaying" }
 voice = { path = "../../crates/voice" }
 # The errors of `discord`'s requests.

@@ -42,6 +42,13 @@ No Electron, no browser engine: one small program that looks and feels like Disc
 > account you can't afford to lose.
 > [What to do if it happens](#suspended)
 
+> [!NOTE]
+> **This is a fork of RustCord** that adds an optional local MCP bridge, letting an MCP
+> client (an AI agent) inspect and act through the running client. The bridge is off by
+> default and binds to `127.0.0.1` only; see [docs/mcp.md](docs/mcp.md) and
+> [docs/FORK.md](docs/FORK.md). Everything below describes upstream RustCord unless it
+> mentions the bridge.
+
 <a id="downloads"></a>
 ## 📦 Downloads
 
@@ -848,6 +855,25 @@ hover bar with `hover_bar`), `start` and `stop`. Settings are declared with
 
 </details>
 
+<a id="mcp"></a>
+## MCP bridge (fork only)
+
+This fork can expose a local [Model Context Protocol](https://modelcontextprotocol.io)
+endpoint for AI agents. It is **off by default** and requires no extra ports on your
+network: it listens on `127.0.0.1` only and every request needs a bearer token.
+
+- `RUSTCORD_MCP=read` (or `1`) enables read tools: client status, server list, channel
+  list and message history.
+- `RUSTCORD_MCP=full` (or `write`) also enables write tools: send, edit, delete, reactions
+  and switching the open channel.
+- `RUSTCORD_MCP_ALLOW_RAW=1` additionally enables a raw Discord REST tool. Use with care.
+- The bearer token is read from `RUSTCORD_MCP_TOKEN`, or generated once in the config
+  folder (`mcp-token`, owner-only on Unix).
+
+Agents act with your account and can be misled by messages they read. Keep the token
+private, prefer read-only mode, and confirm destructive calls. Setup, tool reference,
+security model and limitations are in [docs/mcp.md](docs/mcp.md).
+
 <a id="privacy"></a>
 ## 🔒 Privacy and security
 
@@ -998,6 +1024,7 @@ rustcord-uninstall.exe /S [--delete-data]
 | `crates/discord` | Discord's data models, REST client with rate-limit pacing, gateway |
 | `crates/voice` | Voice calls, camera and Go Live, with end-to-end encryption |
 | `crates/rencord` | Plugin API, built-in plugins and the theme translator |
+| `crates/rustcord-mcp` | Fork-only: MCP protocol and loopback HTTP server for the optional local bridge ([docs/mcp.md](docs/mcp.md)) |
 | `crates/nowplaying`, `crates/nowplaying-mac-helper` | What plays in other apps, for the SoundCloud status; the helper is what reads it on macOS |
 | `crates/egui-d3d11` | Draws the windows with Direct3D 11 on Windows (Linux and macOS draw them with OpenGL) |
 | `crates/vendor` | egui with its window loop, renderer and text engine, patched so text looks as it does in Chrome and a frame that changes nothing isn't drawn, cpal (microphone and speakers) with fixes for virtual microphones and unplugged devices, and PulseAudio on Linux, wreq (the connection to Discord) with what Chrome's newest handshake needs, and arboard (the clipboard) with a fix for pasting into Wayland programs |

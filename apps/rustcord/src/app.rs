@@ -387,6 +387,8 @@ pub struct RustCord {
 
     pub store: Store,
     pub rencord: Rencord,
+    /// Local MCP bridge state; off unless `RUSTCORD_MCP` enables it (see `mcp.rs`).
+    pub mcp: crate::mcp::McpUi,
     pub better_sessions: crate::better_sessions::BetterSessions,
 
     pub theme: Theme,
@@ -1258,6 +1260,7 @@ impl RustCord {
             theme_extra: ThemeExtra::default(),
             plugin_search: Default::default(),
             rencord,
+            mcp: crate::mcp::McpUi::new(),
             better_sessions: Default::default(),
             current_guild: None,
             current_channel: None,
@@ -1667,6 +1670,8 @@ impl RustCord {
             // wouldn't hand the login over just now.)
             app.login.choose = Some(Default::default());
         }
+        let ctx = app.ctx.clone();
+        app.mcp.start(ctx);
         app
     }
 
@@ -2504,6 +2509,8 @@ impl RustCord {
 
     pub(crate) fn handle_event(&mut self, event: Event) {
         match event {
+            // Answers to MCP bridge requests (`crate::mcp`) never reach the UI's own handlers.
+            Event::Api { tag, result } if tag.starts_with(crate::mcp::TAG_PREFIX) => self.mcp_api_result(tag, result),
             Event::Gateway(g) => match g {
                 GatewayEvent::Connecting => {
                     if self.conn != ConnState::Online {
@@ -7280,7 +7287,8 @@ impl eframe::App for RustCord {
         self.close_to_tray(ctx);
         self.checks_first(ctx);
         self.handle_shortcuts(ctx);
-        let arrived = self.pump_events();
+        let mut arrived = self.pump_events();
+        arrived |= self.mcp_pump();
         self.note_changes(ctx, arrived);
         crate::backend::set_open_channel(self.current_channel);
         self.translator.poll();

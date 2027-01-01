@@ -6294,6 +6294,7 @@ dependencies = [
  "resvg",
  "rfd",
  "rodio",
+ "rustcord-mcp",
  "serde",
  "serde_json",
  "sha2",
@@ -6320,6 +6321,16 @@ dependencies = [
  "xkeysym",
  "zbus 5.19.0",
  "zstd",
+]
+
+[[package]]
+name = "rustcord-mcp"
+version = "0.4.67"
+dependencies = [
+ "rand 0.8.8",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
