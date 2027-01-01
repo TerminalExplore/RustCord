@@ -309,3 +309,45 @@ Real development stages of this fork. Dates are the dates work was done.
 - No MCP resources, prompts or server-initiated SSE stream.
 - Future upstream updates are pulled by fetching `upstream` and merging into
   `main`; fork changes should stay documented in `CHANGELOG.md` and this log.
+
+## 2027-01-01 - Live control test with a signed-in account
+
+**Task**
+
+- Launch the fork build with the MCP bridge enabled next to the installed
+  RustCord and drive a real (non-demo) account through MCP tools.
+
+**Setup**
+
+- Launch: `target/debug/rustcord.exe` with `RUSTCORD_KEEP_OTHERS=1` (separate
+  test config and window), `RUSTCORD_MCP=full`, `RUSTCORD_MCP_ALLOW_RAW=1`,
+  port `3847`.
+- The token was generated automatically in the test config folder (64 hex
+  characters); the log showed `mcp: bridge enabled (write, raw REST: on)`,
+  the token file path and `mcp: listening on http://127.0.0.1:3847/mcp`.
+- The installed upstream RustCord stayed running in parallel; no account
+  settings, servers or other users' channels were changed.
+
+**What was exercised through MCP**
+
+- `initialize` + `notifications/initialized`; `tools/list` returned 11 tools.
+- `rustcord_status` -> signed-in account, online, real (non-demo) session.
+- `list_guilds` -> 10 servers; `list_channels` -> server channels and 15
+  private channels; `discord_api GET /users/@me` matched the same account.
+- `open_channel` -> switched the test window to a private test server channel;
+  status showed the new guild and channel.
+- `get_messages` -> fetched real channel history.
+- Write cycle in a private single-member test server: `send_message` created a
+  message, `edit_message` changed its text (confirmed by `get_messages`),
+  `add_reaction` / `remove_reaction` toggled a thumbs-up (confirmed in the
+  message's reactions), and `delete_message` removed it (confirmed absent
+  afterwards). No test message was left behind.
+
+**State after the test**
+
+- The fork test window is running with the bridge on
+  `http://127.0.0.1:3847/mcp`; the token is in the test config folder.
+- The installed upstream RustCord is still running untouched.
+
+Personal account names, IDs, server names and message IDs from the live test
+are not recorded in this repository.
