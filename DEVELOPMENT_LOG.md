@@ -260,10 +260,16 @@ Real development stages of this fork. Dates are the dates work was done.
 **CI**
 
 - First PR run failed on the two compile errors above (as expected before the
-  fixes). A new run was started on commit `65e281b`; results will be recorded
-  when it finishes.
+  fixes).
+- Run on commit `65e281b` passed every job:
+  - Windows: build (x64 and arm64) and tests (windows-2025 x64, windows-11-arm)
+    passed, including `cargo test --locked --workspace`.
+  - Linux: build and tests on x86_64 and aarch64 passed, including the new
+    `-p rustcord-mcp` entry.
+  - macOS: tests passed, including `-p rustcord-mcp`.
+- PR #1 on the fork: all checks green.
 
 **Next steps**
 
-- Wait for the Windows, Linux and macOS CI runs on `65e281b`; fix any failures
-  (especially platform-specific ones), update this log, then merge the PR.
+- Commit the documentation update, push it, merge PR #1 into `main` and verify
+  the fork state (remotes, clean tree, upstream untouched).

@@ -139,18 +139,22 @@ The bridge is split in two pieces:
   issues `Command`s and waits for the existing events. This keeps plugins,
   optimistic updates and session rules in the normal path.
 
-## Planned work
+## Work completed
 
-1. Fork documentation, development log and changelog (this document).
-2. `rustcord-mcp` crate: JSON-RPC/MCP protocol, minimal HTTP/1.1 loopback
-   transport, constant-time bearer auth, `Host`/`Origin` validation, session
-   handling, `tools/list` and `tools/call`, with tests.
-3. App integration: opt-in environment configuration, token file in the config
-   directory, UI-thread bridge and MCP server thread.
-4. Read-only tools: client status, guild list, channel list, message history.
-5. Write tools behind an explicit write opt-in: send, edit, delete, reactions,
-   open channel, and an explicitly gated raw REST tool.
-6. CI, documentation, changelog and final verification.
+- [x] Fork documentation, development log and changelog (this document).
+- [x] `rustcord-mcp` crate: JSON-RPC/MCP protocol, minimal HTTP/1.1 loopback
+  transport, constant-time bearer auth, `Host`/`Origin` validation, session
+  handling, `tools/list` and `tools/call`, with 34 tests.
+- [x] App integration: opt-in environment configuration, token file in the config
+  directory, UI-thread bridge and MCP server thread.
+- [x] Read-only tools: client status, guild list, channel list, message history.
+- [x] Write tools behind an explicit write opt-in: send, edit, delete, reactions,
+  open channel, and an explicitly gated raw REST tool.
+- [x] CI (Windows, Linux, macOS), documentation in `docs/mcp.md`, changelog and
+  final verification.
+
+See `DEVELOPMENT_LOG.md` for the stages, the issues found and the test and CI
+results.
 
 ## Git workflow for this fork
 
