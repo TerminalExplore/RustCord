@@ -158,8 +158,10 @@ results.
 
 ## Git workflow for this fork
 
-- `main` tracks `upstream/main` at the merge base; feature work is done on
-  `feat/mcp-bridge`.
+- `main` tracks `upstream/main` at the merge base; feature work is done on topic
+  branches. The MCP bridge was developed on `feat/mcp-bridge`, reviewed in fork
+  PR #1 and merged into `main` with a merge commit (`1b3ef64`); the topic branch
+  was deleted afterwards.
 - Commits are focused and use conventional prefixes (`feat`, `fix`, `docs`,
   `test`, `chore`, `refactor`).
 - No history rewriting, no artificial timestamps, no generated commit churn.

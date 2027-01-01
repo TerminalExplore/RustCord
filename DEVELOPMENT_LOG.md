@@ -273,3 +273,39 @@ Real development stages of this fork. Dates are the dates work was done.
 
 - Commit the documentation update, push it, merge PR #1 into `main` and verify
   the fork state (remotes, clean tree, upstream untouched).
+
+## 2027-01-01 - Merge to main and final verification
+
+**Task**
+
+- Merge the reviewed MCP bridge PR into the fork's `main`, remove the topic
+  branch and verify the pushed result.
+
+**Components**
+
+- PR #1 (`MCP bridge: local opt-in MCP server for RustCord`) merged into `main`
+  with merge commit `1b3ef64`.
+- Topic branch `feat/mcp-bridge` deleted locally and on `origin`.
+- Remote layout verified: `origin` = `https://github.com/TerminalExplore/RustCord`
+  (ssh), `upstream` = `VRonGitHub/RustCord` fetch-only (push URL `DISABLED`).
+- Upstream history, licence and notices unchanged (`upstream/main` still at
+  `7d6e757`).
+
+**Testing**
+
+- PR #1 checks on commit `65e281b`: all passed.
+- Push CI on `main` (merge commit `1b3ef64`), runs:
+  - Windows build (x64, arm64; build and installer) - passed;
+  - Linux build and tests (x86_64, aarch64) - passed;
+  - macOS tests - passed.
+- Local: `cargo test -p rustcord-mcp` 34 passed; `cargo test -p rustcord
+  mcp::tests` 11 passed; `cargo check -p rustcord` passes; demo-mode end-to-end
+  MCP session verified.
+
+**Known limitations / next steps**
+
+- Voice, Go Live, uploads and a few account-specific flows have no dedicated
+  tools yet; `discord_api` (explicit opt-in) covers other REST actions.
+- No MCP resources, prompts or server-initiated SSE stream.
+- Future upstream updates are pulled by fetching `upstream` and merging into
+  `main`; fork changes should stay documented in `CHANGELOG.md` and this log.
